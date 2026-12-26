@@ -36,5 +36,4 @@ python scripts/evaluate.py --run grpo_best --gpu
 date > runs/FINISHED
 echo "== done at $(date). Stopping the pod in $GRACE_MIN min."
 sleep $((GRACE_MIN * 60))
-eval "$(tr '\0' '\n' < /proc/1/environ | grep -E '^RUNPOD_(API_KEY|POD_ID)=' | sed 's/^/export /')"
-runpodctl stop pod "$RUNPOD_POD_ID"
+bash scripts/pod_stop.sh  # runpodctl ignores the injected key, so this calls the API directly
