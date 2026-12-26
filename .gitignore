@@ -221,3 +221,12 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Project outputs (large or regenerable)
+data/emb/
+results/gen/
+results/eval/**
+!results/eval/*/
+!results/eval/*/summary.*
+results/ocr_cache/
+runs/

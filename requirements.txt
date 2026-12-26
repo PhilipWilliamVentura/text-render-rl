@@ -1,0 +1,18 @@
+# Install torch first for your platform (CUDA build on the PC / cloud), then: pip install -r requirements.txt
+torch
+torchvision
+diffusers>=0.32
+transformers
+accelerate
+peft
+safetensors
+sentencepiece
+rapidfuzz
+pillow
+pyyaml
+tqdm
+matplotlib
+pytest
+easyocr
+paddleocr
+paddlepaddle  # use paddlepaddle-gpu on the CUDA machine for a faster reward

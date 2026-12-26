@@ -1,0 +1,10 @@
+# Debugging on the RTX 2060 (fp16, 6 or 12 GB). Small groups, gradient checkpointing.
+run_dir: runs/debug_2060
+iters: 20
+prompts_per_iter: 2
+group_size: 4
+micro_batch: 2
+grad_checkpointing: true
+eval_prompts: 16
+eval_every: 10
+save_every: 20

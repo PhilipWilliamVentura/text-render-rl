@@ -1,0 +1,13 @@
+# Two iterations on a Mac to check the loop runs end to end. Not a real experiment.
+run_dir: runs/smoke_mac
+iters: 2
+prompts_per_iter: 2
+group_size: 2
+micro_batch: 2
+train_steps: 4
+eval_steps: 8
+reward_reader: easyocr
+eval_readers: [easyocr]
+eval_prompts: 2
+eval_every: 100
+save_every: 100
