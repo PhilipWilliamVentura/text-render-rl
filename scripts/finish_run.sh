@@ -2,8 +2,9 @@
 # Runs on the pod after the main training run, hands-off:
 #   1. waits for training to finish
 #   2. baseline on the test set, on this machine (same OCR setup as the trained model)
-#   3. picks the best checkpoint on val, then scores it on test once
-#   4. writes runs/FINISHED, waits GRACE_MIN minutes so results can be copied off, stops the pod
+#   3. optionally continues training (EXTEND_CONFIG, e.g. configs/main_4090_resume.yaml)
+#   4. picks the best checkpoint on val across the whole run, then scores it on test once
+#   5. writes runs/FINISHED, waits GRACE_MIN minutes so results can be copied off, stops the pod
 #
 #   setsid nohup bash scripts/finish_run.sh > runs/finish.out 2>&1 < /dev/null &
 set -uo pipefail
@@ -18,6 +19,12 @@ echo "== training finished: $(grep MAIN_EXIT runs/main.out) at $(date)"
 echo "== baseline on test"
 python scripts/generate.py --run sana_base_gpu --split test --batch 16
 python scripts/evaluate.py --run sana_base_gpu --gpu
+
+if [ -n "${EXTEND_CONFIG:-}" ]; then
+  echo "== continue training with $EXTEND_CONFIG at $(date)"
+  python scripts/train_grpo.py --config "$EXTEND_CONFIG" > runs/main_resume.out 2>&1
+  echo "continued training exit $? at $(date)"
+fi
 
 echo "== pick checkpoint on val, then test"
 BEST=$(python scripts/pick_checkpoint.py "$RUN")

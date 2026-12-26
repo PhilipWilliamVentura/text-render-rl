@@ -53,6 +53,7 @@ DEFAULTS = dict(
     train_split="train_clean", max_words=None,  # max_words: train only on short targets first (a curriculum)
     eval_split="val", eval_prompts=64, eval_every=25, save_every=50,  # never eval on "test" here: it's scored once, at the end
     seed=0,
+    resume_from=None, start_iter=0,  # continue a run: load lora_step{N} and set start_iter=N (optimizer restarts)
 )
 
 
@@ -85,18 +86,22 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default=None)
     cfg = load_config(ap.parse_args().config)
-    random.seed(cfg.seed)
-    torch.manual_seed(cfg.seed)
+    random.seed(cfg.seed + cfg.start_iter)  # a resumed run draws new prompts, not a replay of the first ones
+    torch.manual_seed(cfg.seed + cfg.start_iter)
     out = ROOT / cfg.run_dir
     out.mkdir(parents=True, exist_ok=True)
-    (out / "config.json").write_text(json.dumps(vars(cfg), indent=2))
+    (out / (f"config_from{cfg.start_iter}.json" if cfg.start_iter else "config.json")).write_text(json.dumps(vars(cfg), indent=2))
     log = (out / "log.jsonl").open("a")
 
     pipe = load_pipeline(cfg.model, text_encoder=False)
     device = pipe._execution_device
     if cfg.grad_checkpointing:
         pipe.transformer.enable_gradient_checkpointing()
-    policy = add_lora(pipe.transformer, cfg.lora_rank, cfg.lora_alpha)
+    if cfg.resume_from:
+        policy = add_lora(pipe.transformer, path=cfg.resume_from, trainable=True)
+        print(f"resumed from {cfg.resume_from} at iteration {cfg.start_iter}")
+    else:
+        policy = add_lora(pipe.transformer, cfg.lora_rank, cfg.lora_alpha)
     params = [p for p in policy.parameters() if p.requires_grad]
     print(f"trainable LoRA parameters: {sum(p.numel() for p in params) / 1e6:.1f}M of {sum(p.numel() for p in policy.parameters()) / 1e6:.0f}M")
     opt = torch.optim.AdamW(params, lr=cfg.lr, weight_decay=1e-4)
@@ -113,11 +118,11 @@ def main():
     eval_readers = [get_reader(n, gpu=device.type == "cuda") for n in cfg.eval_readers]
     shape = latent_shape(pipe, cfg.resolution)
     n_train_steps = max(1, int(cfg.train_steps * cfg.timestep_fraction))
-    g = torch.Generator(device="cpu").manual_seed(cfg.seed)
+    g = torch.Generator(device="cpu").manual_seed(cfg.seed + cfg.start_iter)
 
-    for it in range(1, cfg.iters + 1):
+    for it in range(cfg.start_iter + 1, cfg.iters + 1):
         t0 = time.time()
-        if it == 1 or it % cfg.eval_every == 0:
+        if it == cfg.start_iter + 1 or it % cfg.eval_every == 0:
             policy.eval()
             ev = evaluate(pipe, policy, eval_store, eval_recs, eval_readers, cfg, device, shape, out, it - 1)
             print(f"[eval @ {it - 1}] " + "  ".join(f"{k}={v:.3f}" for k, v in ev.items()))

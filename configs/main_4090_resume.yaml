@@ -1,0 +1,15 @@
+# Continue the main run from iteration 300 to 600, in the same run folder (log.jsonl appends,
+# so the val curve and checkpoint picking cover all 600 iterations).
+run_dir: runs/main
+resume_from: runs/main/lora_step300
+start_iter: 300
+iters: 600
+prompts_per_iter: 8
+group_size: 8
+micro_batch: 8
+beta: 0.04
+reward_reader: paddle
+eval_readers: [paddle, easyocr]
+eval_prompts: 128
+eval_every: 25
+save_every: 50
