@@ -1,10 +1,11 @@
+# Versions pinned to the ones the Mac baseline ran with.
 # Install torch first for your platform (CUDA build on the PC / cloud), then: pip install -r requirements.txt
 torch
 torchvision
-diffusers>=0.32
-transformers
-accelerate
-peft
+diffusers==0.43.0
+transformers==5.27.1
+accelerate==1.16.0
+peft==0.22.0
 safetensors
 sentencepiece
 rapidfuzz
@@ -13,6 +14,6 @@ pyyaml
 tqdm
 matplotlib
 pytest
-easyocr
-paddleocr
+easyocr==1.7.2
+paddleocr==3.8.0
 paddlepaddle  # use paddlepaddle-gpu on the CUDA machine for a faster reward

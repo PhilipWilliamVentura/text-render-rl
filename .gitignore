@@ -230,3 +230,4 @@ results/eval/**
 !results/eval/*/summary.*
 results/ocr_cache/
 runs/
+results/eval/smoke_*/

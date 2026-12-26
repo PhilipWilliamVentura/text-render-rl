@@ -26,7 +26,8 @@ class PaddleReader:
             self.ocr = PaddleOCR(use_angle_cls=False, lang="en", use_gpu=gpu, show_log=False)
             self.v3 = False
         except (TypeError, ValueError):  # PaddleOCR 3.x changed the constructor
-            self.ocr = PaddleOCR(lang="en", use_doc_orientation_classify=False, use_doc_unwarping=False, use_textline_orientation=False)
+            self.ocr = PaddleOCR(lang="en", use_doc_orientation_classify=False, use_doc_unwarping=False,
+                                 use_textline_orientation=False, device="gpu" if gpu else "cpu")
             self.v3 = True
 
     def read(self, image) -> str:

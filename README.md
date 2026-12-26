@@ -61,6 +61,20 @@ python scripts/generate.py --run grpo_300 --lora runs/main/lora_step300
 python scripts/evaluate.py --run grpo_300
 ```
 
+## Running on a rented GPU (RunPod RTX 4090)
+
+```bash
+cd /workspace && git clone https://github.com/PhilipWilliamVentura/text-render-rl.git
+cd text-render-rl && bash scripts/setup_gpu.sh      # installs, GPU check, caches embeddings
+python scripts/train_grpo.py --config configs/bench_4090.yaml    # 3 iterations: speed, memory, flat groups
+# Baseline again on this machine, so before and after use the identical OCR setup
+python scripts/generate.py --run sana_base --split test --batch 16
+python scripts/evaluate.py --run sana_base --gpu
+nohup python scripts/train_grpo.py --config configs/main_4090.yaml > runs/main.out 2>&1 &
+```
+
+Stop the pod when nothing is running: it bills by the hour.
+
 ## Layout
 
 ```

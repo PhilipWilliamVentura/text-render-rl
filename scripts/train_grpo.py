@@ -186,10 +186,13 @@ def main():
             **{k: v / n_terms for k, v in stats.items()}, "grad_norm": float(grad_norm),
             "rollout_s": rollout_time, "iter_s": time.time() - t0,
         }
+        if device.type == "cuda":
+            entry["peak_mem_gb"] = torch.cuda.max_memory_allocated() / 2**30
         log.write(json.dumps(entry) + "\n")
         log.flush()
         print(f"it {it:4d}  reward {entry['reward']:.3f}±{entry['reward_std']:.3f}  kl {entry['kl']:.4f}  "
-              f"clip {entry['clip_frac']:.2f}  flat groups {entry['zero_std_groups']:.2f}  {entry['iter_s']:.0f}s")
+              f"clip {entry['clip_frac']:.2f}  flat groups {entry['zero_std_groups']:.2f}  {entry['iter_s']:.0f}s"
+              + (f" (rollout {rollout_time:.0f}s)  mem {entry['peak_mem_gb']:.1f} GB" if "peak_mem_gb" in entry else ""))
 
         if it % cfg.save_every == 0 or it == cfg.iters:
             policy.save_pretrained(out / f"lora_step{it}")

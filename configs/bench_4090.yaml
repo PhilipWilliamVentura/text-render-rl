@@ -1,0 +1,10 @@
+# 3 iterations at full size, to measure seconds per iteration, peak memory and flat groups
+# before committing to the 300-iteration run. Costs about 5 minutes.
+run_dir: runs/bench
+iters: 3
+prompts_per_iter: 8
+group_size: 8
+micro_batch: 8
+eval_prompts: 16
+eval_every: 1000
+save_every: 1000
