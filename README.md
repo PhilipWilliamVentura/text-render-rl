@@ -19,8 +19,40 @@ New to RL? Read **[LEARN.md](LEARN.md)** and run the 2D toy first.
 | 2D toy: honest training + reward hacking + KL | done (`results/toy/`) |
 | Sana: embedding cache, generation, evaluation | done, smoke-tested on a Mac |
 | GRPO trainer on Sana + LoRA | runs end to end (2-iteration Mac smoke test) |
-| Baseline on the full test set | done on the Mac: reward 0.132 (PaddleOCR), 0.104 (EasyOCR), see `results/eval/sana_base/summary.md` |
-| Main training run + reward-hacking study | **to do on the GPU** |
+| Baseline on the full test set | done on the GPU: reward 0.123 (PaddleOCR), 0.095 (EasyOCR), `results/eval/sana_base_gpu/` |
+| Main training run (600 iterations, RTX 4090) | done: test reward 0.242 (PaddleOCR), 0.209 (EasyOCR), `results/eval/grpo_best/` |
+| Reward-hacking check | done: no sign of hacking, `results/eval/grpo_best/hacking.md` |
+
+## Results
+
+GRPO for 600 iterations on one RTX 4090 (about 6 hours, about $6). Checkpoint picked on the
+val set (`lora_step400`, val reward 0.241). Scored once on the 1,018 test prompts, with the
+same prompts, seeds and sampler as the baseline.
+
+| test group | n | PaddleOCR (trains) before → after | EasyOCR (held out) before → after |
+|---|---|---|---|
+| all | 1018 | 0.123 → **0.242** | 0.095 → **0.209** |
+| 1 word | 44 | 0.248 → 0.387 | 0.240 → 0.341 |
+| 2-3 words | 687 | 0.127 → 0.249 | 0.100 → 0.217 |
+| 4+ words | 287 | 0.095 → 0.203 | 0.061 → 0.169 |
+| text seen in training | 444 | 0.132 → 0.262 | 0.108 → 0.226 |
+| text never seen in training | 574 | 0.116 → 0.226 | 0.085 → 0.196 |
+
+![First 12 test prompts, before and after (not cherry-picked)](results/before_after.jpg)
+
+- **The reward roughly doubled, and the reader the model never saw agrees.** EasyOCR rose
+  from 0.095 to 0.209. The gap between the two readers barely moved (0.028 → 0.033).
+- **It generalizes to new text.** Targets never seen in training gained as much as seen ones.
+- **No sign of reward hacking** (`scripts/analyze_hacking.py`). The reward lets extra text in
+  the image go unpunished, so a hacking model would write more. Instead reads got *shorter*:
+  median read length went from 1.19× to 0.93× the target, and reads over twice the target
+  length dropped from 13% to 4%. Character accuracy, which has no substring shortcut, rose
+  exactly as much as the reward. The images show the same: the same scene, with bigger,
+  cleaner lettering and less gibberish around it.
+- **Limit:** the model gets much closer, but rarely letter-perfect. The whole target appears
+  in under 1% of images, before and after. Partial credit is where the gain is.
+- **Plateau:** val reward rose steadily to iteration 400 (0.124 → 0.241), then moved between
+  0.18 and 0.24 to iteration 600 (`results/runs/main/log.jsonl`).
 
 ## Setup
 
@@ -28,7 +60,7 @@ New to RL? Read **[LEARN.md](LEARN.md)** and run the 2D toy first.
 python3 -m venv .venv && source .venv/bin/activate
 pip install torch torchvision          # on a CUDA machine, use the CUDA build from pytorch.org
 pip install -r requirements.txt
-pytest -q tests                         # 21 tests, no GPU needed
+pytest -q tests                         # 22 tests, no GPU needed
 python scripts/toy_grpo.py              # the 2D RL lab, ~20 s on CPU
 ```
 
@@ -56,9 +88,12 @@ python scripts/evaluate.py --run sana_base
 python scripts/train_grpo.py --config configs/debug_2060.yaml   # check it fits
 python scripts/train_grpo.py --config configs/main_4090.yaml    # the real run
 
-# Evaluate a checkpoint with the same seeds as the baseline
-python scripts/generate.py --run grpo_300 --lora runs/main/lora_step300
-python scripts/evaluate.py --run grpo_300
+# Pick the checkpoint on val, then score it on test once, with the same seeds as the baseline
+BEST=$(python scripts/pick_checkpoint.py runs/main)
+python scripts/generate.py --run grpo_best --lora "$BEST"
+python scripts/evaluate.py --run grpo_best
+python scripts/analyze_hacking.py sana_base grpo_best
+python scripts/compare_grid.py sana_base grpo_best
 ```
 
 ## Running on a rented GPU (RunPod RTX 4090)
@@ -71,6 +106,8 @@ python scripts/train_grpo.py --config configs/bench_4090.yaml    # 3 iterations:
 python scripts/generate.py --run sana_base --split test --batch 16
 python scripts/evaluate.py --run sana_base --gpu
 nohup python scripts/train_grpo.py --config configs/main_4090.yaml > runs/main.out 2>&1 &
+# Hands-off: baseline, optional extension to 600, val pick, one test eval, then stops the pod
+EXTEND_CONFIG=configs/main_4090_resume.yaml setsid nohup bash scripts/finish_run.sh > runs/finish.out 2>&1 < /dev/null &
 ```
 
 Stop the pod when nothing is running: it bills by the hour.
@@ -83,9 +120,9 @@ eval/          metrics, OCR readers, PickScore, data helpers
 rl/            sde.py (stochastic sampler + log-probs), grpo.py (advantages, loss, KL),
                sana.py (model wrapper), embeddings.py, toy.py (2D lab)
 scripts/       everything you run
-configs/       smoke_mac, debug_2060, main_4090
+configs/       smoke_mac, debug_2060, bench_4090, main_4090, main_4090_resume
 tests/         leakage, metrics, RL math
-results/       plots and evaluation summaries
+results/       plots, evaluation summaries, per-image scores, runs/main (log, configs, val grids)
 runs/          training logs, eval image grids, LoRA checkpoints
 ```
 

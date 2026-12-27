@@ -1,0 +1,68 @@
+{
+  "all": {
+    "n": 1018,
+    "paddle/reward": 0.12299031306134735,
+    "paddle/contains": 0.003929273084479371,
+    "paddle/exact": 0.0029469548133595285,
+    "paddle/char_acc": 0.1220079947902275,
+    "easyocr/reward": 0.09519034800942228,
+    "easyocr/contains": 0.003929273084479371,
+    "easyocr/exact": 0.0019646365422396855,
+    "easyocr/char_acc": 0.09371687060274252
+  },
+  "words 1": {
+    "n": 44,
+    "paddle/reward": 0.24770103633739995,
+    "paddle/contains": 0.045454545454545456,
+    "paddle/exact": 0.022727272727272728,
+    "paddle/char_acc": 0.22497376361012725,
+    "easyocr/reward": 0.2395956316410862,
+    "easyocr/contains": 0.06818181818181818,
+    "easyocr/exact": 0.045454545454545456,
+    "easyocr/char_acc": 0.21686835891381345
+  },
+  "words 2-3": {
+    "n": 687,
+    "paddle/reward": 0.12663032963389195,
+    "paddle/contains": 0.002911208151382824,
+    "paddle/exact": 0.002911208151382824,
+    "paddle/char_acc": 0.12663032963389195,
+    "easyocr/reward": 0.10025352376230108,
+    "easyocr/contains": 0.001455604075691412,
+    "easyocr/exact": 0.0,
+    "easyocr/char_acc": 0.09952572172445537
+  },
+  "words 4+": {
+    "n": 287,
+    "paddle/reward": 0.09515768863805656,
+    "paddle/contains": 0.0,
+    "paddle/exact": 0.0,
+    "paddle/char_acc": 0.09515768863805656,
+    "easyocr/reward": 0.060931692183565325,
+    "easyocr/contains": 0.0,
+    "easyocr/exact": 0.0,
+    "easyocr/char_acc": 0.060931692183565325
+  },
+  "seen targets": {
+    "n": 444,
+    "paddle/reward": 0.13154900456802912,
+    "paddle/contains": 0.0045045045045045045,
+    "paddle/exact": 0.0022522522522522522,
+    "paddle/char_acc": 0.12929675231577686,
+    "easyocr/reward": 0.10825593536408698,
+    "easyocr/contains": 0.0022522522522522522,
+    "easyocr/exact": 0.0,
+    "easyocr/char_acc": 0.10600368311183472
+  },
+  "unseen targets": {
+    "n": 574,
+    "paddle/reward": 0.1163700011641928,
+    "paddle/contains": 0.003484320557491289,
+    "paddle/exact": 0.003484320557491289,
+    "paddle/char_acc": 0.1163700011641928,
+    "easyocr/reward": 0.08508386580476875,
+    "easyocr/contains": 0.005226480836236934,
+    "easyocr/exact": 0.003484320557491289,
+    "easyocr/char_acc": 0.08421278566539593
+  }
+}
